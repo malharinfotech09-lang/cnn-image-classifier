@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#111321">
+  <meta name="description" content="LensLab — CNN image classification and model evaluation.">
+  <title>LensLab · Image Classification</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#classify" aria-label="LensLab home">
+        <span class="brand-icon"><i></i><i></i><i></i><i></i><b></b></span>
+        <span>LensLab<span class="brand-period">.</span><small>VISION STUDIO</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav aria-label="Main navigation">
+        <button type="button" class="nav-item active" data-view="classify" aria-current="page"><span class="nav-glyph focus-glyph" aria-hidden="true"><i></i></span> Classify image <span class="nav-selected"></span></button>
+        <button type="button" class="nav-item" data-view="evaluate"><span class="nav-glyph bars-glyph" aria-hidden="true"><i></i><i></i><i></i></span> Model evaluation <span class="nav-selected"></span></button>
+        <button type="button" class="nav-item" data-view="architecture"><span class="nav-glyph layers-glyph" aria-hidden="true"><i></i><i></i><i></i></span> Architecture <span class="nav-selected"></span></button>
+        <button type="button" class="nav-item" data-view="history"><span class="nav-glyph history-glyph" aria-hidden="true"><i></i></span> History <span class="nav-selected"></span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-model">
+          <div class="model-top">
+            <span class="model-icon" aria-hidden="true">✦</span>
+            <div><strong>CIFAR-10 CNN</strong><span>TensorFlow / Keras</span></div>
+          </div>
+          <div class="sidebar-status" id="sideStatus"><span class="status-dot"></span> Checking model…</div>
+        </div>
+        <a class="api-link" href="/docs" target="_blank" rel="noopener noreferrer">API documentation <span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <p class="breadcrumb">Workspace <span aria-hidden="true">/</span> <strong id="breadcrumb">Classify image</strong></p>
+        <div class="topbar-right">
+          <span class="model-badge" id="headerStatus"><i class="status-dot"></i> Checking model</span>
+          <button class="icon-button" type="button" id="refresh" title="Refresh model status" aria-label="Refresh model status">↻</button>
+        </div>
+      </header>
+      <div class="page">
+        <section id="classify" class="view">
+          <div class="page-heading">
+            <div><div class="kicker"><span></span> COMPUTER VISION</div><h1>Image classification<span class="accent">.</span></h1><p class="subtitle">Upload an image and explore what the neural network sees.</p></div>
+            <span class="tag dataset-tag">CIFAR-10 <span>·</span> 10 classes</span>
+          </div>
+          <div class="stats-grid" aria-label="Model overview">
+            <article class="stat"><span class="stat-icon purple">▦</span><div><span class="stat-label">Classes</span><strong>10</strong><small>CIFAR-10 categories</small></div></article>
+            <article class="stat"><span class="stat-icon blue">⊞</span><div><span class="stat-label">Input resolution</span><strong>32 × 32</strong><small>RGB image tensors</small></div></article>
+            <article class="stat"><span class="stat-icon green">◎</span><div><span class="stat-label">Test accuracy</span><strong id="overviewAccuracy">—</strong><small id="accuracyNote">Training required</small></div></article>
+            <article class="stat"><span class="stat-icon orange">▥</span><div><span class="stat-label">Architecture</span><strong>3-block</strong><small>Convolutional network</small></div></article>
+          </div>
+          <div class="notice" id="setupNotice" hidden role="status">
+            <div class="notice-icon">i</div><div class="notice-text"><strong id="noticeTitle">Train your model to get started</strong><p id="noticeDescription">Once training is complete, real predictions and test-set metrics will appear here.</p></div>
+            <button type="button" class="command" id="copyCommand"><code>python train.py</code><span aria-hidden="true">⧉</span></button>
+          </div>
+          <div class="work-grid">
+            <article class="panel upload-panel">
+              <div class="panel-head"><div><h2>Input image</h2><p>Select an image to analyze.</p></div></div>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Browse or drop an image">
+                <div class="drop-decoration" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <div class="drop-body" id="dropBody">
+                  <div class="upload-art" aria-hidden="true"><div class="upload-frame"><span class="image-sun"></span><span class="image-mountain"></span></div><div class="upload-arrow">↑</div></div>
+                  <strong>Drag & drop your image</strong><p>or <span class="browse-text">browse files</span> to upload</p>
+                  <div class="file-types">JPEG, PNG, WEBP <span>·</span> Up to 10 MB</div>
+                </div>
+                <img id="previewImage" alt="Selected image preview" hidden>
+              </div>
+              <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+              <div class="file-row" id="fileRow" hidden><div class="file-ident"><span class="mini-file-icon">▧</span><div><strong id="fileName"></strong><small id="fileInfo"></small></div></div><button type="button" class="text-button" id="clearFile" aria-label="Remove selected image">Remove</button></div>
+              <div class="error" id="uploadError" role="alert" hidden></div>
+              <div class="upload-actions">
+                <button type="button" class="primary-button" id="predictButton" disabled><span aria-hidden="true">✦</span><span id="predictText">Classify image</span><span class="button-arrow" aria-hidden="true">→</span></button>
+                <select aria-label="Choose a held-out test example" id="exampleSelect" disabled><option value="">Try a test image</option></select>
+              </div>
+              <div class="panel-footer"><span class="lock-icon" aria-hidden="true">♧</span> Uploaded images are not retained by the app.</div>
+            </article>
+            <article class="panel result-panel">
+              <div class="panel-head"><div><h2>Prediction results</h2><p>Class probabilities from the CNN.</p></div></div>
+              <div id="emptyResults" class="empty-results">
+                <div class="result-illustration" aria-hidden="true"><div class="result-orbit"></div><div class="result-inner"><div class="result-bars"><i></i><i></i><i></i><i></i></div></div><span class="orbit-dot"></span><span class="orbit-mini"></span></div>
+                <h3>Ready for analysis</h3><p>Upload an image and run classification<br>to see your prediction here.</p>
+                <div class="placeholder-bars" aria-hidden="true"><div><i></i><b></b></div><div><i></i><b></b></div><div><i></i><b></b></div></div>
+              </div>
+              <div class="result-content" id="resultContent" hidden aria-live="polite">
+                <div class="prediction-top"><div class="prediction-label"><span class="eyebrow">TOP PREDICTION</span><h3 id="topLabel"></h3><span class="chip" id="confidenceNote"></span></div><div id="confidenceRing" class="confidence-ring"><div><strong id="topConfidence"></strong><small>confidence</small></div></div></div>
+                <div class="result-meta"><span>Inference <strong id="elapsed"></strong></span><span>Original size <strong id="dimensions"></strong></span></div>
+                <div class="score-heading"><h3>Probability distribution</h3><button class="text-button" type="button" id="toggleScores">Show all 10</button></div>
+                <div id="scores" class="scores"></div>
+                <p class="confidence-disclaimer">Softmax confidence is not a guarantee of correctness. This model is limited to its 10 trained classes.</p>
+              </div>
+            </article>
+          </div>
+          <article class="panel classes-panel"><div class="classes-heading"><div><h2>Supported categories</h2><p>The model predicts one of these 10 classes.</p></div><span class="tag">10 classes</span></div><div id="classGrid" class="class-grid"></div></article>
+        </section>
+        <section id="evaluate" class="view" hidden>
+          <div class="page-heading"><div><div class="kicker"><span></span> MODEL ANALYTICS</div><h1>Model evaluation<span class="accent">.</span></h1><p class="subtitle">Measured on the held-out CIFAR-10 test set.</p></div><button type="button" class="secondary-button" id="downloadMetrics" disabled>↓ Export metrics</button></div>
+          <div class="stats-grid eval-stats" id="metricCards">
+            <article class="stat"><span class="stat-icon green">◎</span><div><span class="stat-label">Test accuracy</span><strong data-metric="accuracy">—</strong><small>Overall correct</small></div></article>
+            <article class="stat"><span class="stat-icon purple">◉</span><div><span class="stat-label">Macro precision</span><strong data-metric="precision">—</strong><small>Mean across classes</small></div></article>
+            <article class="stat"><span class="stat-icon blue">▦</span><div><span class="stat-label">Macro recall</span><strong data-metric="recall">—</strong><small>Mean across classes</small></div></article>
+            <article class="stat"><span class="stat-icon orange">✦</span><div><span class="stat-label">Macro F1</span><strong data-metric="f1">—</strong><small>Mean across classes</small></div></article>
+          </div>
+          <article class="panel evaluation-empty" id="metricsEmpty"><span class="large-icon">▥</span><h2>No measured results yet</h2><p>Train your CNN to generate a confusion matrix, class-wise metrics, and training history automatically.</p><code>python train.py --epochs 30</code></article>
+          <div id="evaluationContent" hidden>
+            <div class="panel data-summary" id="dataSummary"></div>
+            <div class="eval-grid">
+              <article class="panel chart-panel"><div class="panel-head"><div><h2>Training history</h2><p>Training and validation accuracy by epoch.</p></div><select id="chartMetric" aria-label="Training metric"><option value="accuracy">Accuracy</option><option value="loss">Loss</option></select></div><div class="chart-legend"><span><i></i> Training</span><span><i></i> Validation</span></div><canvas id="historyChart" aria-label="Training and validation learning curves" role="img"></canvas><div id="historyValues" class="sr-only"></div><p class="chart-note" id="historyNote"></p></article>
+              <article class="panel matrix-panel"><div class="panel-head"><div><h2>Confusion matrix</h2><p>Rows: actual · Columns: predicted</p></div><select id="matrixMode" aria-label="Confusion matrix display"><option value="count">Count</option><option value="percent">Row %</option></select></div><div id="matrix" class="table-wrap"></div><div class="matrix-legend"><span>Lower</span><span class="matrix-gradient"></span><span>Higher</span></div></article>
+            </div>
+            <article class="panel report-panel"><div class="panel-head"><div><h2>Class-wise performance</h2><p>Precision, recall, F1 and test support for each category.</p></div></div><div class="table-wrap" id="report"></div></article>
+          </div>
+        </section>
+        <section id="architecture" class="view" hidden>
+          <div class="page-heading"><div><div class="kicker"><span></span> MODEL DESIGN</div><h1>CNN architecture<span class="accent">.</span></h1><p class="subtitle">A custom convolutional neural network built with TensorFlow and Keras.</p></div><span class="tag dataset-tag">32 × 32 × 3 → 10 outputs</span></div>
+          <article class="panel architecture-panel"><div class="panel-head"><div><h2>Model pipeline</h2><p>From raw RGB pixels to a distribution over categories.</p></div></div><div id="pipeline" class="pipeline"></div><div class="pipeline-caption"><span>Training-only augmentation is disabled during inference.</span><span>Softmax output: 10 probabilities</span></div></article>
+          <div class="architecture-grid"><article class="panel detail-card"><span class="stat-icon purple">⊞</span><h2>Data augmentation</h2><p>Random horizontal flips, translations, rotations and zooms diversify training images.</p><div class="detail-values"><span>Flip<span>Horizontal</span></span><span>Rotation<span>±6% of a turn</span></span><span>Translation / zoom<span>±10%</span></span></div></article><article class="panel detail-card"><span class="stat-icon green">◉</span><h2>Regularization</h2><p>Dropout, batch normalization and early stopping help reduce overfitting.</p><div class="detail-values"><span>Conv blocks<span>15% / 25% / 35%</span></span><span>Dense dropout<span>40%</span></span><span>Early stop patience<span>7 epochs</span></span></div></article><article class="panel detail-card"><span class="stat-icon blue">▥</span><h2>Training setup</h2><p>A stratified validation split preserves class balance. Test data is reserved for final evaluation.</p><div class="detail-values"><span>Train / validation<span>45k / 5k</span></span><span>Held-out test images<span>10,000</span></span><span>Optimizer<span>Adam</span></span></div></article></div>
+          <article class="panel tech-panel"><h2>Technology stack</h2><div class="tech-grid"><div><strong>Python</strong><span>Model & API</span></div><div><strong>TensorFlow / Keras</strong><span>Deep learning</span></div><div><strong>OpenCV</strong><span>Image preprocessing</span></div><div><strong>FastAPI</strong><span>Inference service</span></div><div><strong>scikit-learn</strong><span>Evaluation metrics</span></div></div></article>
+        </section>
+        <section id="history" class="view" hidden>
+          <div class="page-heading"><div><div class="kicker"><span></span> SESSION LOG</div><h1>Prediction history<span class="accent">.</span></h1><p class="subtitle">Review the classifications made in this browser session.</p></div><button type="button" class="secondary-button" id="clearHistory" disabled>Clear history</button></div>
+          <article class="panel history-panel"><div class="panel-head"><div><h2>Recent predictions</h2><p>History stays in this page and is cleared on reload.</p></div><span class="tag" id="historyCount">0 predictions</span></div><div id="historyEmpty" class="evaluation-empty"><span class="large-icon">◷</span><h2>No predictions yet</h2><p>Your completed classifications will appear here.</p><button class="secondary-button" type="button" data-goto="classify">Classify an image →</button></div><div id="historyTable" class="table-wrap" hidden></div></article>
+        </section>
+        <footer class="footer"><span>LensLab <span class="footer-dot">·</span> Deep learning image classification</span><span>Python · TensorFlow/Keras · OpenCV</span></footer>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+name: Train CNN
+on:
+  workflow_dispatch:
+    inputs:
+      epochs:
+        description: Maximum number of epochs
+        required: true
+        type: number
+        default: 30
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Train and evaluate
+        env:
+          EPOCHS: ${{ inputs.epochs }}
+        run: python train.py --epochs "$EPOCHS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lenslab-trained-model
+          path: |
+            artifacts/cifar10.keras
+            artifacts/metrics.json
+            artifacts/samples/
+          if-no-files-found: error
